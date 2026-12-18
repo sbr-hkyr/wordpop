@@ -23,13 +23,101 @@ const shuffle = list => {
   return copy
 }
 let mode, deck, index, score=0, earned, timer
-try {score=Number(localStorage.wordPopPoints)||0} catch {}
+let nick='', pending=[], busy=false, retry, revision=0
+const endpoint='https://wordpop-sbr-hkyr-scores.flaredpigeon8192.chatgpt.site/scores'
+const join=$('#join'), ranking=$('#ranking'), input=$('#nickname')
+try {pending=JSON.parse(localStorage.wordPopQueue||'[]')}catch{}
+function saveQueue(){
+  try{localStorage.wordPopQueue=JSON.stringify(pending)}catch{}
+}
+function paint(){
+  $('#points').textContent='⭐ '+score+' pts'
+}
 function award(n){
   score+=n
   earned+=n
-  $('#points').textContent='⭐ '+score+' pts'
-  try {localStorage.wordPopPoints=score} catch {}
+  paint()
+  if(!nick || !n)return
+  pending.push({name:nick,event:(crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(18)),v=>v.toString(16).padStart(2,'0')).join(''))})
+  saveQueue()
+  sync()
 }
+function showBoard({results,me}){
+  $('#standing').textContent=nick ? nick+' • '+(me?'#'+me.place+' • '+me.points+' pts':'Earn points to join the board'):'Top 50 players'
+  const list=$('#leaders')
+  list.replaceChildren()
+  if(!results.length)list.textContent='Be the first to score!'
+  for(const row of results){
+    const line=document.createElement('div')
+    if(row.id===me?.id)line.className='mine'
+    for(const value of [['🥇','🥈','🥉'][row.place-1]||'#'+row.place,row.nickname,row.points+' pts']){
+      const cell=document.createElement('div')
+      cell.textContent=value
+      line.append(cell)
+    }
+    list.append(line)
+  }
+}
+async function sync(){
+  revision++
+  if(busy)return
+  busy=true
+  clearTimeout(retry)
+  try{
+    let data, version
+    do{
+      version=revision
+      const first=pending[0]
+      const res=await fetch(first?endpoint:endpoint+'?name='+encodeURIComponent(nick),{
+        ...(first?{method:'POST',body:new URLSearchParams(first)}:{}),
+        signal:AbortSignal.timeout?.(25000),cache:'no-store'
+      })
+      if(!res.ok)throw Error()
+      data=await res.json()
+      if(first){
+        pending.shift()
+        saveQueue()
+        if(first.name!==nick)continue
+      }
+      if(version===revision && !pending.length){
+        if(nick){score=data.me?.points||0;paint()}
+        showBoard(data)
+        $('#sync').textContent=''
+        break
+      }
+    }while(true)
+  }catch{
+    $('#sync').textContent=pending.length?'Points waiting to sync • retrying…':'Leaderboard unavailable • retrying…'
+    $('#standing').textContent=$('#sync').textContent
+    retry=setTimeout(sync,12000)
+  }finally{busy=false}
+}
+function enter(name){
+  nick=name
+  join.close()
+  $('#switcher').textContent=(nick||'Guest')+' ⇄'
+  score=0
+  start(0)
+  if(nick){$('#sync').textContent='Loading points…';sync()}
+  else if(busy)revision++
+}
+$('#signup').onsubmit=e=>{
+  e.preventDefault()
+  const name=input.value.normalize('NFKC').trim().replace(/\s+/g,' ')
+  if(!/^[\p{L}\p{N}][\p{L}\p{M}\p{N} _-]{0,15}$/u.test(name)){
+    input.setCustomValidity('Start with a letter or number. Use up to 16 letters, numbers, spaces, - or _.')
+    return input.reportValidity()
+  }
+  enter(name)
+}
+input.oninput=()=>input.setCustomValidity('')
+$('#guest').onclick=()=>enter('')
+$('#switcher').onclick=()=>{input.value='';input.setCustomValidity('');join.showModal()}
+$('#board').onclick=()=>{ranking.showModal();sync()}
+$('#refresh').onclick=sync
+$('#back').onclick=()=>ranking.close()
+join.oncancel=e=>e.preventDefault()
+window.addEventListener('online',sync)
 const player=new Audio()
 let playback=0
 function stopAudio(){
@@ -146,3 +234,5 @@ function hunt(){
 unit.onchange=()=>start(mode)
 tabs.forEach((tab,i)=>tab.onclick=()=>start(i))
 start(0)
+join.showModal()
+if(pending.length)sync()

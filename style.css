@@ -32,3 +32,18 @@ button.wrong{background:#ffd7c9;border-color:coral}
 h2{font-size:23px}
 #feedback{min-height:26px}
 @media(max-height:720px){header{padding-block:6px}.art{font-size:82px}nav{margin:12px 0 16px}.card{padding:12px}.word{margin:4px auto}}
+.players{margin-bottom:16px}
+.players button{font-size:15px;overflow-wrap:anywhere;padding:8px;flex:1}
+#sync{font-size:14px;color:#825219}
+#sync:empty{display:none}
+dialog{color:inherit;background:#fffdf5;width:min(420px,94vw);padding:22px;border:3px solid;border-radius:26px;box-shadow:0 7px #163e42;text-align:center}
+dialog::backdrop{background:#143d42ac;backdrop-filter:blur(4px)}
+.badge{font-size:42px}
+dialog h2{margin:8px 0 18px;font-size:28px}
+dialog p{font-size:15px;line-height:1.45;font-weight:500}
+input{width:100%;font:inherit;border:2px solid #62a997;border-radius:14px;padding:13px;margin-top:8px}
+form button{width:100%;margin:5px auto}
+#leaders{max-height:43vh;overflow:auto}
+#leaders>div{display:grid;grid-template-columns:40px 1fr auto;text-align:left;align-items:center;gap:4px;padding:12px 6px;border-bottom:1px solid #c7dfd5;font-size:16px;overflow-wrap:anywhere}
+#leaders .mine{background:#ffedb1;border-radius:10px}
+@media(max-width:380px){strong{font-size:24px}output{font-size:15px;padding:8px}}

@@ -1,6 +1,6 @@
 # WordPop
 
-Practice 63 words across eight letter groups. This independent starter set draws on Oxford Phonics World 1 and adds practice words. Pictures use device emoji. Listen uses the browser's English voice.
+Practice 63 words across eight letter groups. This independent starter set draws on Oxford Phonics World 1 and adds practice words. Pictures use device emoji. Listen plays US English MP3 clips generated with Google Translate text-to-speech. The browser voice is a backup. For new words add audio/word.mp3, then restart the local server.
 
 ## Play
 

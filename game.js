@@ -30,10 +30,25 @@ function award(n){
   $('#points').textContent='⭐ '+score+' pts'
   try {localStorage.wordPopPoints=score} catch {}
 }
+const player=new Audio()
+let playback=0
+function stopAudio(){
+  playback++
+  player.pause()
+  window.speechSynthesis?.cancel()
+}
 function hear(word){
+  stopAudio()
+  const id=playback
+  player.src='audio/'+word+'.mp3'
+  player.play().catch(()=>{
+    if(id===playback) speakFallback(word)
+  })
+}
+function speakFallback(word){
   if(!window.speechSynthesis) return say('Read aloud together • '+word)
   speechSynthesis.cancel()
-  const voice=new SpeechSynthesisUtterance(word)
+  const voice=new SpeechSynthesisUtterance(word==='ax'?'axe':word)
   voice.lang='en-US'
   voice.rate=.82
   voice.onerror=e=>{if(e.error!=='interrupted' && e.error!=='canceled') say('Read aloud together • '+word)}
@@ -41,7 +56,7 @@ function hear(word){
 }
 function start(which){
   clearTimeout(timer)
-  window.speechSynthesis?.cancel()
+  stopAudio()
   mode=which
   tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===mode))
   deck=groups[unit.selectedIndex] || groups.flat()
@@ -68,7 +83,7 @@ function card(hidden=false){
   $('.card').onclick=()=>card(!hidden)
   const [prev,listen,next]=game.querySelectorAll('.row button')
   listen.onclick=()=>hear(word)
-  function move(step){index=(index+step+deck.length)%deck.length; say(''); card(hidden)}
+  function move(step){stopAudio(); index=(index+step+deck.length)%deck.length; say(''); card(hidden)}
   prev.onclick=()=>move(-1)
   next.onclick=()=>move(1)
   say('Play Match or Letter hunt to earn points!')
